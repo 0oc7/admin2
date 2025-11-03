@@ -1,0 +1,10 @@
+{
+  "name": "otrujjah-admin",
+  "version": "1.0.0",
+  "description": "Otrujjah Admin Panel - لوحة التحكم الإدارية",
+  "private": true,
+  "scripts": {
+    "start": "echo 'Static site - no build needed'"
+  }
+}
+

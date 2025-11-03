@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="otrujjah - إدارة المنتجات">
+    <title>إدارة المنتجات | otrujjah Admin</title>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@300;400;500;600;700&family=Playfair+Display:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link rel="stylesheet" href="assets/style.min.css">
+    <link rel="stylesheet" href="assets/security.css">
+</head>
+<body class="admin-page">
+    <aside class="admin-sidebar" id="admin-sidebar">
+        <div class="sidebar-header">
+            <img src="../client/assets/images/logo.png" alt="otrujjah" class="sidebar-logo" onerror="this.style.display='none'">
+            <button class="sidebar-toggle" id="sidebar-toggle">
+                <i class="fas fa-bars"></i>
+            </button>
+        </div>
+
+        <nav class="sidebar-nav">
+            <a href="index.html" class="nav-item">
+                <i class="fas fa-th-large"></i>
+                <span>لوحة التحكم</span>
+            </a>
+            <a href="products.html" class="nav-item active">
+                <i class="fas fa-spray-can"></i>
+                <span>إدارة المنتجات</span>
+            </a>
+            <a href="orders.html" class="nav-item">
+                <i class="fas fa-shopping-bag"></i>
+                <span>الطلبات</span>
+            </a>
+            <a href="customers.html" class="nav-item">
+                <i class="fas fa-users"></i>
+                <span>العملاء</span>
+            </a>
+        </nav>
+
+        <div class="sidebar-footer">
+            <button class="btn-logout" onclick="adminLogout()">
+                <i class="fas fa-sign-out-alt"></i>
+                <span>تسجيل الخروج</span>
+            </button>
+        </div>
+    </aside>
+
+    <main class="admin-main">
+        <header class="admin-topbar">
+            <div class="topbar-left">
+                <button class="mobile-menu-toggle" id="mobile-menu-toggle">
+                    <i class="fas fa-bars"></i>
+                </button>
+                <h1>إدارة المنتجات</h1>
+            </div>
+
+            <div class="topbar-right">
+                <div class="admin-profile">
+                    <img src="assets/images/admin-avatar.svg" alt="Admin" class="profile-avatar" onerror="this.src='data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ccircle cx=%2250%22 cy=%2250%22 r=%2250%22 fill=%22%23FF6B35%22/%3E%3Ctext x=%2250%22 y=%2255%22 text-anchor=%22middle%22 fill=%22white%22 font-size=%2240%22 font-family=%22Arial%22%3EA%3C/text%3E%3C/svg%3E'">
+                    <div class="profile-info">
+                        <span class="profile-name" id="admin-name">المسؤول</span>
+                        <span class="profile-role">مدير النظام</span>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <div class="page-content">
+            <div class="actions-bar">
+                <div class="actions-left">
+                    <button class="btn-primary" onclick="openAddProductModal()">
+                        <i class="fas fa-plus"></i>
+                        إضافة منتج جديد
+                    </button>
+                </div>
+                <div class="actions-right">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="product-search" placeholder="ابحث عن منتج...">
+                    </div>
+                    <button class="btn-secondary" onclick="exportProducts()">
+                        <i class="fas fa-download"></i>
+                        تصدير
+                    </button>
+                </div>
+            </div>
+
+            <div class="dashboard-card">
+                <div class="card-header">
+                    <h3>
+                        <i class="fas fa-list"></i>
+                        قائمة المنتجات
+                    </h3>
+                    <span id="products-count" style="background: #FF6B35; color: white; padding: 5px 15px; border-radius: 20px; font-size: 14px;">0</span>
+                </div>
+
+                <div class="card-body">
+                    <div class="table-responsive">
+                        <table class="admin-table">
+                            <thead>
+                                <tr>
+                                    <th>الصورة</th>
+                                    <th>اسم المنتج</th>
+                                    <th>النوع</th>
+                                    <th>السعر</th>
+                                    <th>التقييم</th>
+                                    <th>الإجراءات</th>
+                                </tr>
+                            </thead>
+                            <tbody id="products-table-body">
+                                <tr>
+                                    <td colspan="6" class="text-center">جاري تحميل المنتجات...</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <div id="product-modal" class="admin-modal">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h3 id="modal-title">إضافة منتج جديد</h3>
+                    <button class="modal-close" onclick="closeProductModal()">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <div class="modal-body">
+                    <form id="product-form">
+                        <input type="hidden" id="product-id">
+                        
+                        <div class="form-section">
+                            <h4><i class="fas fa-info-circle"></i> المعلومات الأساسية</h4>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="product-name">اسم المنتج *</label>
+                                    <input type="text" id="product-name" class="form-control" required>
+                                </div>
+                                <div class="form-group">
+                                    <label for="product-price">السعر *</label>
+                                    <input type="number" id="product-price" class="form-control" min="0" step="0.01" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="product-type">النوع</label>
+                                <select id="product-type" class="form-control">
+                                    <option value="رجالي">رجالي</option>
+                                    <option value="نسائي">نسائي</option>
+                                    <option value="محايد">محايد</option>
+                                </select>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="product-description">الوصف</label>
+                                <textarea id="product-description" class="form-control" rows="3"></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label>الفئات</label>
+                                <div id="product-categories" class="category-checkboxes">
+                                    <label><input type="checkbox" name="categories" value="women-luxury"> <span>عطور نسائية</span></label>
+                                    <label><input type="checkbox" name="categories" value="men-luxury"> <span>عطور رجالية</span></label>
+                                    <label><input type="checkbox" name="categories" value="summer"> <span>مجموعة الصيف</span></label>
+                                    <label><input type="checkbox" name="categories" value="winter"> <span>مجموعة الشتاء</span></label>
+                                    <label><input type="checkbox" name="categories" value="gift"> <span>هدايا العطور</span></label>
+                                    <label><input type="checkbox" name="categories" value="occasions"> <span>مناسبات خاصة</span></label>
+                                    <label><input type="checkbox" name="categories" value="wedding"> <span>عطور الزفاف (عريس)</span></label>
+                                    <label><input type="checkbox" name="categories" value="bride"> <span>عطور العروس</span></label>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h4><i class="fas fa-layer-group"></i> الهرم العطري</h4>
+                            <div class="form-group">
+                                <label for="top-notes">النوتات العليا</label>
+                                <input type="text" id="top-notes" class="form-control" placeholder="مثال: حمضيات, ليمون, برتقال">
+                            </div>
+                            <div class="form-group">
+                                <label for="middle-notes">النوتات الوسطى</label>
+                                <input type="text" id="middle-notes" class="form-control" placeholder="مثال: ياسمين, ورد, زنبق">
+                            </div>
+                            <div class="form-group">
+                                <label for="base-notes">النوتات القاعدية</label>
+                                <input type="text" id="base-notes" class="form-control" placeholder="مثال: مسك, خشب الصندل, عنبر">
+                            </div>
+                        </div>
+                        
+                        <div class="form-section">
+                            <h4><i class="fas fa-image"></i> الصورة</h4>
+                            <div class="form-group">
+                                <label for="product-image">رابط الصورة</label>
+                                <input type="text" id="product-image" class="form-control" placeholder="مثال: https://i.imgur.com/abc123.jpg">
+                                <small style="color: #666; font-size: 0.875rem; display: block; margin-top: 4px;">
+                                    💡 استخدم روابط خارجية من <a href="https://imgur.com/upload" target="_blank" style="color: #1976d2;">Imgur</a> أو
+                                    <a href="https://postimages.org/" target="_blank" style="color: #1976d2;">PostImages</a>
+                                </small>
+                            </div>
+                            <div class="form-group">
+                                <label for="product-image-upload">أو رفع صورة (محلي فقط)</label>
+                                <input type="file" id="product-image-upload" class="form-control" accept="image/*" onchange="handleImageUpload(event)">
+                                <small style="color: #856404; font-size: 0.875rem; display: block; margin-top: 4px;">
+                                    ⚠️ رفع الصور لا يعمل على Vercel. استخدم الرابط المباشر بدلاً من ذلك.
+                                </small>
+                            </div>
+                            <div id="image-preview" class="image-preview" style="display: none;"></div>
+                        </div>
+                    </form>
+                </div>
+
+                <div class="modal-footer">
+                    <button class="btn-secondary" onclick="closeProductModal()">إلغاء</button>
+                    <button class="btn-primary" id="save-product-btn" onclick="saveProduct()">
+                        <i class="fas fa-save"></i>
+                        حفظ المنتج
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="assets/protection.js"></script>
+    <script src="assets/main.min.js"></script>
+</body>
+</html>
